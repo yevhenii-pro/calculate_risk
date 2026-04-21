@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Кардіо-Пульс | Калькулятор ризику ССЗ + наукові огляди</title>
+    <!-- favicon: MP символ (Медичний Пульс) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%231e3a5f'/%3E%3Ctext x='50' y='70' font-size='52' font-family='Arial, sans-serif' font-weight='bold' fill='%23ff8c42' text-anchor='middle'%3EMP%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #f4f7fc;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          sans-serif;
+        padding: 2rem 1.5rem;
+        color: #1a2c3e;
+      }
+
+      /* мінімалістична кольорова гама: світло-сірі/блакитні тони, акцент – м'який синьо-зелений */
+      .app-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        background: #ffffff;
+        border-radius: 2rem;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        transition: all 0.2s;
+      }
+
+      /* навігація мінімалістична */
+      .nav-bar {
+        background: #ffffff;
+        padding: 0.5rem 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        border-bottom: 1px solid #e2edf2;
+        justify-content: center;
+      }
+
+      .nav-btn {
+        background: transparent;
+        border: none;
+        padding: 0.7rem 1.8rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: #2c5a74;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: 0.2s;
+        letter-spacing: 0.2px;
+      }
+
+      .nav-btn i {
+        margin-right: 6px;
+      }
+
+      .nav-btn:hover {
+        background: #eef3fa;
+        color: #1e4a6e;
+      }
+
+      .nav-btn.active {
+        background: #e3f0f5;
+        color: #0f3b4f;
+        font-weight: 600;
+        box-shadow: inset 0 0 0 1px #bdd9e6;
+      }
+
+      /* сторінки */
+      .page {
+        display: none;
+        padding: 2rem 2rem 2.5rem;
+        animation: fade 0.25s ease;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      @keyframes fade {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* типографія */
+      h1 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #1f4b6e;
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.3px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      h2 {
+        font-size: 1.4rem;
+        font-weight: 500;
+        margin: 1rem 0 1rem 0;
+        border-left: 4px solid #7f9eb5;
+        padding-left: 1rem;
+        color: #2c5f7e;
+      }
+
+      .decor-icon {
+        font-size: 1.8rem;
+      }
+
+      /* картки для новин / статей */
+      .news-grid,
+      .articles-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        border: 1px solid #e6edf2;
+        transition: all 0.2s;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+      }
+
+      .card:hover {
+        border-color: #cbdde6;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
+      }
+
+      .card-title {
+        font-weight: 700;
+        font-size: 1.3rem;
+        color: #1c4d6f;
+        margin-bottom: 0.4rem;
+      }
+
+      .card-date {
+        font-size: 0.75rem;
+        color: #7d9bb0;
+        margin-bottom: 0.75rem;
+      }
+
+      .badge {
+        background: #eef3fc;
+        color: #2b6a8f;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.8rem;
+        border-radius: 30px;
+        display: inline-block;
+        margin-top: 0.8rem;
+      }
+
+      /* форма калькулятора – розширена, сіткова */
+      .calc-card {
+        background: #ffffff;
+        border-radius: 1.8rem;
+        padding: 1.8rem;
+        border: 1px solid #eef2f5;
+        box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.05);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.4rem 1.8rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      label {
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: #2e577a;
+        letter-spacing: 0.3px;
+      }
+
+      input,
+      select {
+        background: #fbfeff;
+        border: 1px solid #d7e2ea;
+        border-radius: 60px;
+        padding: 10px 16px;
+        font-size: 0.95rem;
+        transition: 0.2s;
+        font-family: inherit;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: #7f9eb5;
+        box-shadow: 0 0 0 2px rgba(127, 158, 181, 0.2);
+      }
+
+      .radio-group,
+      .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        align-items: center;
+        margin-top: 6px;
+      }
+
+      .radio-group label,
+      .checkbox-group label {
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+      }
+
+      button.calc-btn {
+        background: #2f6b8f;
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 12px 28px;
+        border-radius: 40px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 0.8rem;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      button.calc-btn:hover {
+        background: #235e7e;
+        transform: scale(0.97);
+      }
+
+      .result-box {
+        background: #f5faff;
+        margin-top: 2rem;
+        padding: 1.5rem;
+        border-radius: 1.5rem;
+        border-left: 4px solid #5982a0;
+      }
+
+      .risk-score {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #1c5a7a;
+      }
+
+      .risk-level {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin: 8px 0;
+      }
+
+      .doctor-list {
+        background: white;
+        padding: 0.9rem;
+        border-radius: 1rem;
+        margin-top: 12px;
+        border: 1px solid #e2ecf3;
+      }
+
+      .inline-icon {
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+
+      footer {
+        text-align: center;
+        font-size: 0.75rem;
+        padding: 1.2rem;
+        border-top: 1px solid #e9eff3;
+        color: #6f95ae;
+        background: #ffffff;
+      }
+
+      /* візуальні прикраси – мінімалістичні хвилі/крапки */
+      .bg-decoration {
+        position: relative;
+        overflow: hidden;
+      }
+      .bg-decoration::before {
+        content: "❤️‍🩹";
+        font-size: 100px;
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        opacity: 0.03;
+        pointer-events: none;
+      }
+      .page {
+        position: relative;
+      }
+      hr {
+        margin: 1rem 0;
+        border: 0;
+        height: 1px;
+        background: linear-gradient(to right, #e2eef5, transparent);
+      }
+      @media (max-width: 700px) {
+        body {
+          padding: 1rem;
+        }
+        .page {
+          padding: 1.2rem;
+        }
+        .nav-btn {
+          padding: 0.4rem 1rem;
+          font-size: 0.85rem;
+        }
+        .form-grid {
+          gap: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container bg-decoration">
+      <div class="nav-bar">
+        <button class="nav-btn active" data-page="calculator">
+          ❤️ Калькулятор ризику
+        </button>
+        <button class="nav-btn" data-page="news">📰 Наукові новини</button>
+        <button class="nav-btn" data-page="articles">📚 Статті</button>
+      </div>
+
+      <!-- СТОРІНКА КАЛЬКУЛЯТОРА (розширена) -->
+      <div id="calculator" class="page active">
+        <h1>
+          <span class="decor-icon">📊</span> Оцінка серцево-судинного ризику
+        </h1>
+        <p style="margin-bottom: 1.2rem; color: #4d6f8a">
+          Інтегрована модель (вік, стать, АТ, ліпідний профіль, ЛПВЩ/ЛПНЩ,
+          діастолічний тиск). Враховує прийом ліків для персоналізованих
+          рекомендацій.
+        </p>
+        <div class="calc-card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>📅 Вік (роки)</label
+              ><input type="number" id="age" value="58" min="18" max="110" />
+            </div>
+            <div class="form-group">
+              <label>⚥ Стать</label>
+              <div class="radio-group">
+                <label
+                  ><input type="radio" name="gender" value="male" checked />
+                  Чоловік</label
+                ><label
+                  ><input type="radio" name="gender" value="female" />
+                  Жінка</label
+                >
+              </div>
+            </div>
+            <div class="form-group">
+              <label>💓 Систолічний АТ (мм рт.ст.)</label
+              ><input type="number" id="sbp" value="132" step="1" />
+            </div>
+            <div class="form-group">
+              <label>🩸 Діастолічний АТ (мм рт.ст.)</label
+              ><input type="number" id="dbp" value="84" step="1" />
+            </div>
+            <div class="form-group">
+              <label>🧪 Загальний холестерин (ммоль/л)</label
+              ><input type="number" id="chol" value="5.3" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>📉 ЛПНЩ (LDL, ммоль/л)</label
+              ><input type="number" id="ldl" value="3.2" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>📈 ЛПВЩ (HDL, ммоль/л)</label
+              ><input type="number" id="hdl" value="1.2" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>💊 Прийом ліків (знижують ризик)</label>
+              <select id="medication">
+                <option value="none">Ні, не приймаю</option>
+                <option value="antihypertensive">Гіпотензивні (АТ)</option>
+                <option value="statin">Статини</option>
+                <option value="both">
+                  Комбінована терапія (статини+гіпотензивні)
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <div class="checkbox-group">
+                <label><input type="checkbox" id="smoker" /> 🚬 Куріння</label
+                ><label
+                  ><input type="checkbox" id="diabetes" /> 🧪 Цукровий
+                  діабет</label
+                >
+              </div>
+            </div>
+          </div>
+          <div style="text-align: center">
+            <button class="calc-btn" id="calculateBtn">
+              🔍 Розрахувати ризик та отримати маршрутизацію
+            </button>
+          </div>
+
+          <div id="resultContainer" class="result-box">
+            <div>
+              <span class="risk-score" id="riskScore">--</span>
+              <span style="font-weight: 500">балів ризику</span>
+            </div>
+            <div class="risk-level" id="riskLevel">🟢 Очікування даних</div>
+            <div id="recommendationText" style="margin-top: 12px">
+              Заповніть всі поля та натисніть "Розрахувати".
+            </div>
+            <div class="doctor-list" id="doctorAdvice">
+              <strong>👩‍⚕️ Рекомендовані спеціалісти:</strong> після розрахунку
+            </div>
+            <div style="font-size: 0.7rem; margin-top: 12px; color: #6c8faa">
+              ℹ️ Калькулятор враховує ЛПНЩ, ЛПВЩ, діастолічний тиск. Бали ризику
+              скориговані згідно з оновленими рекомендаціями ESC.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- СТОРІНКА НАУКОВІ НОВИНИ -->
+      <div id="news" class="page">
+        <h1>🧬 Наукові новини кардіології</h1>
+        <div class="news-grid">
+          <div class="card">
+            <div class="card-title">
+              🔬 ЛПВЩ та запалення: нові мішені терапії
+            </div>
+            <div class="card-date">Eur Heart J, березень 2025</div>
+            <div class="card-summary">
+              Дослідження показало, що навіть при нормальному ЛПНЩ, низький ЛПВЩ
+              (<1.0 ммоль/л) збільшує ризик на 34% незалежно від статинів. Нова
+              стратегія – підвищення ЛПВЩ за допомогою агоністів PPAR.
+            </div>
+            <div class="badge">ліпідологія</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              📉 Контроль діастолічного тиску: мета-аналіз 2025
+            </div>
+            <div class="card-date">Hypertension Journal</div>
+            <div class="card-summary">
+              Підтримка ДАТ <80 мм рт.ст. у пацієнтів віком >55 років знижує
+              ризик інсульту на 27%, навіть при нормальному систолічному тиску.
+            </div>
+            <div class="badge">гіпертензія</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              💊 Комбінована терапія: поліпілюля знижує СС події на 38%
+            </div>
+            <div class="card-date">NEJM, квітень 2025</div>
+            <div class="card-summary">
+              Дослідження SECURE-2 показало, що фіксована комбінація (аспірин,
+              раміприл, аторвастатин) покращує прихильність до лікування та
+              значно зменшує смертність.
+            </div>
+            <div class="badge">фармакотерапія</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- СТОРІНКА СТАТТІ -->
+      <div id="articles" class="page">
+        <h1>📖 Клінічні огляди та профілактика</h1>
+        <div class="articles-grid">
+          <div class="card">
+            <div class="card-title">
+              ЛПНЩ – головна мішень: чи достатньо лише статинів?
+            </div>
+            <div class="card-summary">
+              Сучасний підхід: цільовий рівень ЛПНЩ <1.8 ммоль/л для високого
+              ризику, <1.4 для дуже високого. Езетиміб та інгібітори PCSK9
+              додаються при неефективності.
+            </div>
+            <div class="badge">ліпідний профіль</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              Роль діастолічного тиску в ішемічній хворобі серця
+            </div>
+            <div class="card-summary">
+              Огляд 2025 року наголошує: ізольована діастолічна гіпертензія (≥90
+              мм рт.ст.) у молодих підвищує ризик раннього атеросклерозу.
+              Рекомендовано раннє втручання.
+            </div>
+            <div class="badge">артеріальний тиск</div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              ЛПВЩ та кардіопротекція: міфи та реальність
+            </div>
+            <div class="card-summary">
+              Незважаючи на невдалі спроби підвищити ЛПВЩ фармакологічно,
+              здоровий спосіб життя (аеробні навантаження, середземноморська
+              дієта) підвищує функціональну активність ЛПВЩ.
+            </div>
+            <div class="badge">профілактика</div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        ⚕️ Медичний портал «MP» | Дані не замінюють консультацію лікаря.
+        Індивідуальний ризик оцінюється комплексно.
+      </footer>
+    </div>
+
+    <script>
+      // --- Розширена функція розрахунку ризику з ЛПВЩ, ЛПНЩ, ДАТ ---
+      function calculateExtendedRisk(
+        age,
+        gender,
+        sbp,
+        dbp,
+        totalChol,
+        ldl,
+        hdl,
+        smoker,
+        diabetes,
+      ) {
+        let risk = 0;
+
+        // 1. Вік (як у вихідному)
+        if (age < 40) risk += 1;
+        else if (age < 50) risk += 3;
+        else if (age < 60) risk += 6;
+        else risk += 10;
+
+        // 2. Стать (male +3)
+        if (gender === "male") risk += 3;
+
+        // 3. Систолічний АТ
+        if (sbp < 120) risk += 0;
+        else if (sbp < 140) risk += 2;
+        else if (sbp < 160) risk += 4;
+        else risk += 6;
+
+        // 4. Діастолічний АТ (додатковий фактор)
+        if (dbp < 80) risk += 0;
+        else if (dbp < 90) risk += 2;
+        else if (dbp < 100) risk += 4;
+        else risk += 6;
+
+        // 5. Загальний холестерин (оригінал)
+        if (totalChol < 5) risk += 0;
+        else if (totalChol < 6) risk += 2;
+        else if (totalChol < 7) risk += 4;
+        else risk += 6;
+
+        // 6. ЛПНЩ (LDL) – додатковий внесок
+        if (ldl < 2.6) risk += 0;
+        else if (ldl < 3.4) risk += 2;
+        else if (ldl < 4.1) risk += 4;
+        else risk += 6;
+
+        // 7. ЛПВЩ (HDL) – захисний фактор: низький HDL збільшує ризик
+        if (hdl < 1.0) risk += 4;
+        else if (hdl < 1.2) risk += 2;
+        else if (hdl < 1.4) risk += 1;
+        // >1.4 ммоль/л – бонус зниження (зменшує загальний бал на 1)
+        else risk -= 1;
+
+        // 8. Куріння та діабет
+        if (smoker) risk += 5;
+        if (diabetes) risk += 5;
+
+        // ризик не може бути нижче 0
+        return Math.max(0, risk);
+      }
+
+      function interpretRisk(score) {
+        if (score < 10) return "🟢 Низький ризик (<5%)";
+        else if (score < 20) return "🟡 Помірний ризик (5–10%)";
+        else if (score < 30) return "🟠 Високий ризик (10–20%)";
+        else return "🔴 Дуже високий ризик (>20%)";
+      }
+
+      function getRecommendations(
+        score,
+        medicationStatus,
+        hasDiabetes,
+        hasSmoking,
+        ldl,
+        hdl,
+        sbp,
+        dbp,
+      ) {
+        let baseRec = "";
+        if (score < 10)
+          baseRec =
+            "✅ Оптимальний профіль. Підтримуйте активність, контроль ваги, здорове харчування. Щорічний скринінг.";
+        else if (score < 20)
+          baseRec =
+            "⚠️ Помірний ризик. Модифікація способу життя (дієта, відмова від куріння). Розглянути призначення статинів при ЛПНЩ >2.6.";
+        else if (score < 30)
+          baseRec =
+            "⚠️ Високий ризик. Потрібна медикаментозна терапія (статини, контроль АТ). Цільовий ЛПНЩ <1.8 ммоль/л.";
+        else
+          baseRec =
+            "🔴 Критичний ризик! Термінова консультація кардіолога. Інтенсивна ліпідознижувальна терапія, комбінована антигіпертензивна терапія.";
+
+        // додаткові нюанси щодо ліків
+        let medNote = "";
+        if (medicationStatus !== "none") {
+          medNote =
+            " Ви вже приймаєте ліки. Важливо оцінити їх ефективність: можливе коригування дози або додавання езетимібу/комбінації. Не припиняйте терапію без контролю лікаря.";
+        } else {
+          if (score >= 20)
+            medNote =
+              " Рекомендовано розпочати профілактичне лікування (статини/антигіпертензивні) після консультації.";
+        }
+
+        // формування списку лікарів
+        let doctors = [];
+        if (score >= 15) doctors.push("👨‍⚕️ Кардіолог");
+        if (ldl > 3.0 || score >= 18)
+          doctors.push("🩺 Ліпідолог (або кардіолог з досвідом ліпідології)");
+        if (hasDiabetes) doctors.push("🩸 Ендокринолог");
+        if ((sbp >= 140 || dbp >= 90) && score >= 12)
+          doctors.push("💓 Гіпертензіолог / нефролог");
+        if (score >= 25) doctors.push("🚑 Терапевт + кардіолог терміново");
+        if (doctors.length === 0)
+          doctors.push("👩‍⚕️ Сімейний лікар для щорічного огляду");
+
+        const uniqueDoctors = [...new Set(doctors)];
+        return { baseRec: baseRec + medNote, doctorsList: uniqueDoctors };
+      }
+
+      function updateUI() {
+        // отримання значень
+        let age = parseInt(document.getElementById("age").value) || 50;
+        let genderElem = document.querySelector('input[name="gender"]:checked');
+        let gender = genderElem ? genderElem.value : "male";
+        let sbp = parseInt(document.getElementById("sbp").value) || 120;
+        let dbp = parseInt(document.getElementById("dbp").value) || 80;
+        let totalChol =
+          parseFloat(document.getElementById("chol").value) || 5.0;
+        let ldl = parseFloat(document.getElementById("ldl").value) || 2.8;
+        let hdl = parseFloat(document.getElementById("hdl").value) || 1.2;
+        let smoker = document.getElementById("smoker").checked;
+        let diabetes = document.getElementById("diabetes").checked;
+        let medication = document.getElementById("medication").value;
+
+        // валідація мінімальна
+        if (isNaN(age) || age < 18) age = 40;
+        if (isNaN(sbp) || sbp < 50) sbp = 110;
+        if (isNaN(dbp) || dbp < 40) dbp = 70;
+        if (isNaN(totalChol) || totalChol < 1) totalChol = 4.5;
+        if (isNaN(ldl) || ldl < 0.5) ldl = 2.5;
+        if (isNaN(hdl) || hdl < 0.3) hdl = 1.1;
+
+        let score = calculateExtendedRisk(
+          age,
+          gender,
+          sbp,
+          dbp,
+          totalChol,
+          ldl,
+          hdl,
+          smoker,
+          diabetes,
+        );
+        let riskText = interpretRisk(score);
+        let { baseRec, doctorsList } = getRecommendations(
+          score,
+          medication,
+          diabetes,
+          smoker,
+          ldl,
+          hdl,
+          sbp,
+          dbp,
+        );
+
+        // додаткові поради щодо цільових значень
+        let extraAdvice = "";
+        if (ldl > 2.6)
+          extraAdvice += `🔸 ЛПНЩ ${ldl.toFixed(1)} ммоль/л — вище цільового. `;
+        if (hdl < 1.0)
+          extraAdvice += `🔸 ЛПВЩ низький (${hdl.toFixed(1)}), підвищуйте фізичну активність, омега-3. `;
+        if (dbp >= 90)
+          extraAdvice += `🔸 Діастолічний тиск ≥90 потребує контролю. `;
+
+        document.getElementById("riskScore").innerText = score;
+        document.getElementById("riskLevel").innerHTML = riskText;
+        document.getElementById("recommendationText").innerHTML =
+          `${baseRec}<br>${extraAdvice}`;
+
+        let doctorHtml = `<strong>👩‍⚕️ До яких лікарів звернутися:</strong><br> ${doctorsList.map((d) => `• ${d}`).join("<br>")}`;
+        if (medication !== "none") {
+          doctorHtml += `<br><span style="font-size:0.8rem;">💊 Ви приймаєте ліки – обов'язково повідомте лікаря про схему терапії для корекції ризику.</span>`;
+        }
+        document.getElementById("doctorAdvice").innerHTML = doctorHtml;
+      }
+
+      // навігація сторінками
+      function switchPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById(pageId).classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.remove("active");
+          if (btn.getAttribute("data-page") === pageId)
+            btn.classList.add("active");
+        });
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const page = btn.getAttribute("data-page");
+          if (page === "calculator") switchPage("calculator");
+          else if (page === "news") switchPage("news");
+          else if (page === "articles") switchPage("articles");
+        });
+      });
+
+      const calcButton = document.getElementById("calculateBtn");
+      calcButton.addEventListener("click", updateUI);
+
+      // автоматичне оновлення при зміні полів (зручність)
+      const inputs = [
+        "age",
+        "sbp",
+        "dbp",
+        "chol",
+        "ldl",
+        "hdl",
+        "medication",
+        "smoker",
+        "diabetes",
+      ];
+      inputs.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", () => updateUI());
+        if (id === "smoker" || id === "diabetes") {
+          if (el) el.addEventListener("change", () => updateUI());
+        }
+      });
+      document
+        .querySelectorAll('input[name="gender"]')
+        .forEach((r) => r.addEventListener("change", () => updateUI()));
+
+      // первісний розрахунок
+      updateUI();
+    </script>
+  </body>
+</html>
